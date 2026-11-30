@@ -5,7 +5,6 @@ import '../features/lists/lists_screen.dart';
 import '../features/profile/profile_screen.dart';
 import '../features/search/search_screen.dart';
 
-// The main layout: the current tab's screen plus the bottom navigation bar.
 class AppShell extends StatefulWidget {
   const AppShell({super.key});
 
@@ -14,14 +13,11 @@ class AppShell extends StatefulWidget {
 }
 
 class _AppShellState extends State<AppShell> {
-  // Which tab is active (0 = Home).
   int _currentIndex = 0;
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      // IndexedStack keeps every screen alive, so a tab remembers its
-      // scroll position when you switch away and come back.
       body: IndexedStack(
         index: _currentIndex,
         children: const [
@@ -31,15 +27,40 @@ class _AppShellState extends State<AppShell> {
           ProfileScreen(),
         ],
       ),
-      bottomNavigationBar: BottomNavigationBar(
-        currentIndex: _currentIndex,
-        // setState rebuilds this widget with the newly selected tab.
-        onTap: (index) => setState(() => _currentIndex = index),
-        items: const [
-          BottomNavigationBarItem(icon: Icon(Icons.home), label: 'Home'),
-          BottomNavigationBarItem(icon: Icon(Icons.search), label: 'Search'),
-          BottomNavigationBarItem(icon: Icon(Icons.list), label: 'Lists'),
-          BottomNavigationBarItem(icon: Icon(Icons.person), label: 'Profile'),
+
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: _currentIndex,
+
+        onDestinationSelected: (index) {
+          setState(() {
+            _currentIndex = index;
+          });
+        },
+
+        destinations: const [
+          NavigationDestination(
+            icon: Icon(Icons.home_outlined),
+            selectedIcon: Icon(Icons.home_rounded),
+            label: 'Home',
+          ),
+
+          NavigationDestination(
+            icon: Icon(Icons.search_outlined),
+            selectedIcon: Icon(Icons.search),
+            label: 'Search',
+          ),
+
+          NavigationDestination(
+            icon: Icon(Icons.bookmarks_outlined),
+            selectedIcon: Icon(Icons.bookmarks),
+            label: 'Lists',
+          ),
+
+          NavigationDestination(
+            icon: Icon(Icons.person_outline),
+            selectedIcon: Icon(Icons.person),
+            label: 'Profile',
+          ),
         ],
       ),
     );
