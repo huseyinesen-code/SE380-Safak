@@ -4,12 +4,12 @@ import 'package:flutter/material.dart';
 class AppColors {
   static const Color background = Color(0xFF0E0E0E);
   static const Color surface = Color(0xFF1A1A1A);
+  static const Color surfaceHigh = Color(0xFF242424); // Fields, chips, placeholders.
+  static const Color outline = Color(0xFF2E2E2E); // Dividers, borders.
   static const Color primary = Color(0xFFFF7A1A);
   static const Color text = Color(0xFFF5F5F5);
   static const Color textSecondary = Color(0xFFA3A3A3);
-
-  // Placeholder book covers: lighter than surface so they stand out.
-  static const Color cover = Color(0xFF2A2A2A);
+  static const Color error = Color(0xFFFF5A5F);
 }
 
 class AppTheme {
@@ -23,6 +23,9 @@ class AppTheme {
       surface: AppColors.surface,
       onSurface: AppColors.text,
       onSurfaceVariant: AppColors.textSecondary,
+      outline: AppColors.outline,
+      outlineVariant: AppColors.outline,
+      error: AppColors.error,
     ),
 
     // Elevated buttons aren't orange by default, so we set them explicitly.
@@ -31,6 +34,23 @@ class AppTheme {
         backgroundColor: AppColors.primary,
         foregroundColor: Colors.black,
       ),
+    ),
+
+    // Filled, borderless text fields (search box, comment box).
+    inputDecorationTheme: InputDecorationTheme(
+      filled: true,
+      fillColor: AppColors.surfaceHigh,
+      hintStyle: const TextStyle(color: AppColors.textSecondary),
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: BorderSide.none,
+      ),
+    ),
+
+    dividerTheme: const DividerThemeData(color: AppColors.outline),
+
+    snackBarTheme: const SnackBarThemeData(
+      behavior: SnackBarBehavior.floating,
     ),
 
     bottomNavigationBarTheme: const BottomNavigationBarThemeData(
