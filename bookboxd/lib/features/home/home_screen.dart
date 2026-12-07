@@ -17,7 +17,6 @@ class HomeScreen extends ConsumerWidget {
     final textTheme = Theme.of(context).textTheme;
     final popular = ref.watch(popularBooksProvider);
 
-    // SafeArea keeps content out of the phone's status bar and notch.
     return SafeArea(
       child: RefreshIndicator(
         onRefresh: () => _refresh(ref),

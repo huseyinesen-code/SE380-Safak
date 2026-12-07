@@ -1,5 +1,5 @@
 // Placeholder name: change it here and it updates everywhere.
-const String appName = 'Shelfie';
+const String appName = 'Shelf';
 
 // Google Books API key. Pass it at build time so it never lands in Git:
 //   flutter run --dart-define=GOOGLE_BOOKS_API_KEY=your_key
