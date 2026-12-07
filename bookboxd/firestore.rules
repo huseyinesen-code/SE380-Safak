@@ -1,0 +1,63 @@
+rules_version = '2';
+
+// Security rules for book discovery and interaction (ratings, likes,
+// comments and the per-book counters). The owners of the other features
+// add their own collections (users, usernames, willRead, lists) below.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    function validText(text) {
+      return text is string && text.size() > 0 && text.size() <= 1000;
+    }
+
+    // Counters per book. Every rating, like and comment updates them in the
+    // same transaction, so any signed-in user may change them, but only
+    // these fields.
+    match /books/{bookId} {
+      allow read: if signedIn();
+      allow create, update: if signedIn()
+        && request.resource.data.keys().hasOnly(
+          ['book', 'ratingSum', 'ratingCount', 'likeCount', 'commentCount']);
+      allow delete: if false;
+    }
+
+    // One rating per user per book: the ID is "{uid}_{bookId}".
+    match /ratings/{ratingId} {
+      allow read: if signedIn();
+      allow create, update: if isOwner(request.resource.data.uid)
+        && ratingId == request.resource.data.uid + '_' + request.resource.data.bookId
+        && request.resource.data.stars is int
+        && request.resource.data.stars >= 1
+        && request.resource.data.stars <= 5;
+      allow delete: if isOwner(resource.data.uid);
+    }
+
+    // One like per user per book: the ID is "{uid}_{bookId}".
+    match /bookLikes/{likeId} {
+      allow read: if signedIn();
+      allow create: if isOwner(request.resource.data.uid)
+        && likeId == request.resource.data.uid + '_' + request.resource.data.bookId;
+      allow delete: if isOwner(resource.data.uid);
+    }
+
+    // Anyone signed in reads comments; only the author edits or deletes.
+    match /comments/{commentId} {
+      allow read: if signedIn();
+      allow create: if isOwner(request.resource.data.uid)
+        && validText(request.resource.data.text);
+      allow update: if isOwner(resource.data.uid)
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['text', 'updatedAt'])
+        && validText(request.resource.data.text);
+      allow delete: if isOwner(resource.data.uid);
+    }
+  }
+}

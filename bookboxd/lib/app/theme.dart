@@ -21,6 +21,9 @@ class AppTheme {
       surface: AppColors.surface,
       onSurface: AppColors.text,
       onSurfaceVariant: AppColors.textSecondary,
+      outline: AppColors.outline,
+      outlineVariant: AppColors.outline,
+      error: AppColors.error,
     ),
 
     navigationBarTheme: const NavigationBarThemeData(

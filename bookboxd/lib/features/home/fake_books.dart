@@ -1,77 +1,68 @@
-import '../../models/book.dart';
+import 'package:flutter/material.dart';
 
+// A simple book model, with just enough fields to fill the UI.
+class Book {
+  final String title;
+  final String author;
+  final double rating; // Out of 5.
+  final Color coverColor; // Stands in for a real cover image.
+
+  const Book({
+    required this.title,
+    required this.author,
+    required this.rating,
+    required this.coverColor,
+  });
+}
+
+// Made-up books to fill the UI until there is real data.
 const List<Book> fakeBooks = [
   Book(
-    '1984',
-    author: 'George Orwell',
-    publishYear: 1949,
-    isbn: '9780451524935',
-    coverUrl:
-    'https://covers.openlibrary.org/b/isbn/9780451524935-L.jpg',
-    description:
-    'A dystopian novel about surveillance, power and freedom.',
+    title: 'The Last Lighthouse',
+    author: 'Mara Ellison',
+    rating: 4.3,
+    coverColor: Color(0xFF3D5A80),
   ),
-
   Book(
-    'Crime and Punishment',
-    author: 'Fyodor Dostoevsky',
-    publishYear: 1866,
-    isbn: '9780140449136',
-    coverUrl:
-    'https://covers.openlibrary.org/b/isbn/9780140449136-L.jpg',
+    title: 'Paper Moons',
+    author: 'Theo Nakamura',
+    rating: 3.9,
+    coverColor: Color(0xFF7A3E48),
   ),
-
   Book(
-    'Martin Eden',
-    author: 'Jack London',
-    publishYear: 1909,
-    isbn: '9780140187724',
-    coverUrl:
-    'https://covers.openlibrary.org/b/isbn/9780140187724-L.jpg',
+    title: 'A Quiet Kind of Storm',
+    author: 'Ines Okafor',
+    rating: 4.6,
+    coverColor: Color(0xFF2F6B5E),
   ),
-
   Book(
-    'The Stranger',
-    author: 'Albert Camus',
-    publishYear: 1942,
-    isbn: '9780679720201',
-    coverUrl:
-    'https://covers.openlibrary.org/b/isbn/9780679720201-L.jpg',
+    title: 'The Mapmaker\'s Daughter',
+    author: 'Lena Whitlock',
+    rating: 4.1,
+    coverColor: Color(0xFF5E4A8C),
   ),
-
   Book(
-    'Animal Farm',
-    author: 'George Orwell',
-    publishYear: 1945,
-    isbn: '9780451526342',
-    coverUrl:
-    'https://covers.openlibrary.org/b/isbn/9780451526342-L.jpg',
+    title: 'Salt and Static',
+    author: 'Jonah Reyes',
+    rating: 3.7,
+    coverColor: Color(0xFF8A4B2A),
   ),
-
   Book(
-    'The Hobbit',
-    author: 'J.R.R. Tolkien',
-    publishYear: 1937,
-    isbn: '9780547928227',
-    coverUrl:
-    'https://covers.openlibrary.org/b/isbn/9780547928227-L.jpg',
+    title: 'Midnight at the Archive',
+    author: 'Priya Sandoval',
+    rating: 4.8,
+    coverColor: Color(0xFF34495E),
   ),
-
   Book(
-    'Dune',
-    author: 'Frank Herbert',
-    publishYear: 1965,
-    isbn: '9780441172719',
-    coverUrl:
-    'https://covers.openlibrary.org/b/isbn/9780441172719-L.jpg',
+    title: 'Small Gods of Summer',
+    author: 'Callum Hart',
+    rating: 4.0,
+    coverColor: Color(0xFF5C6B2F),
   ),
-
   Book(
-    'The Shining',
-    author: 'Stephen King',
-    publishYear: 1977,
-    isbn: '9780307743657',
-    coverUrl:
-    'https://covers.openlibrary.org/b/isbn/9780307743657-L.jpg',
+    title: 'The Glass Orchard',
+    author: 'Noor Lindqvist',
+    rating: 4.4,
+    coverColor: Color(0xFF8C3D5A),
   ),
 ];

@@ -1,216 +1,118 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/constants.dart';
 import '../../app/theme.dart';
-import '../book_details/book_details_screen.dart';
-import 'fake_books.dart';
+import 'providers.dart';
 import 'widgets/book_row.dart';
+import 'widgets/featured_book_card.dart';
 
-class HomeScreen extends StatelessWidget {
+// All books on Home come from the Google Books API (see providers.dart).
+// Pull down to reload them.
+class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    final featuredBook = fakeBooks.first;
+  Widget build(BuildContext context, WidgetRef ref) {
+    final textTheme = Theme.of(context).textTheme;
+    final popular = ref.watch(popularBooksProvider);
 
     return SafeArea(
-      child: ListView(
-        padding: const EdgeInsets.symmetric(vertical: 20),
+      child: RefreshIndicator(
+        onRefresh: () => _refresh(ref),
+        child: ListView(
+          // Lets pull-to-refresh work even when the list is short.
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.symmetric(vertical: 16),
+          children: [
+            const _Header(),
+            const SizedBox(height: 20),
+            popular.when(
+              data: (books) => books.isEmpty
+                  ? const SizedBox.shrink()
+                  : FeaturedBookCard(book: books.first),
+              loading: () => const FeaturedBookSkeleton(),
+              // The Popular row below shows the error and a Retry button.
+              error: (error, stackTrace) => const SizedBox.shrink(),
+            ),
+            const SizedBox(height: 28),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Text(
+                'Discover',
+                style: textTheme.headlineSmall?.copyWith(
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+            const SizedBox(height: 16),
+            BookRow(
+              title: 'Popular now',
+              // The featured book is already shown above, so skip it here.
+              books: popular.whenData((books) => books.skip(1).toList()),
+              onRetry: () => ref.invalidate(popularBooksProvider),
+            ),
+            for (final category in homeCategories) ...[
+              const SizedBox(height: 24),
+              BookRow(
+                title: category,
+                books: ref.watch(categoryBooksProvider(category)),
+                onRetry: () => ref.invalidate(categoryBooksProvider(category)),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _refresh(WidgetRef ref) async {
+    ref.invalidate(popularBooksProvider);
+    ref.invalidate(categoryBooksProvider);
+    try {
+      await ref.read(popularBooksProvider.future);
+    } catch (_) {
+      // The rows show their own errors.
+    }
+  }
+}
+
+// The app name and tagline, with a placeholder profile picture on the right.
+class _Header extends StatelessWidget {
+  const _Header();
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: Row(
         children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: 20,
-            ),
-
-            child: Row(
-              children: [
-                const Icon(
-                  Icons.menu_book_rounded,
-                  color: AppColors.primary,
-                  size: 32,
-                ),
-
-                const SizedBox(width: 10),
-
-                const Text(
-                  '$appName.',
-                  style: TextStyle(
-                    fontSize: 28,
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.primary,
-                  ),
-                ),
-
-                const Spacer(),
-
-                const CircleAvatar(
-                  backgroundColor: AppColors.surface,
-                  child: Icon(Icons.person_outline),
-                ),
-              ],
-            ),
-          ),
-
-          const SizedBox(height: 32),
-
-          const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 20),
+          Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'YOUR NEXT STORY STARTS HERE',
-                  style: TextStyle(
-                    color: AppColors.textSecondary,
-                    fontSize: 11,
-                    letterSpacing: 1.5,
-                  ),
-                ),
-
-                SizedBox(height: 8),
-
-                Text(
-                  'Discover books',
-                  style: TextStyle(
-                    fontSize: 32,
+                  appName,
+                  style: textTheme.headlineMedium?.copyWith(
+                    color: AppColors.primary,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
-
-                SizedBox(height: 6),
-
                 Text(
-                  'Find your next favorite book.',
-                  style: TextStyle(
+                  'What are you reading next?',
+                  style: textTheme.bodyMedium?.copyWith(
                     color: AppColors.textSecondary,
                   ),
                 ),
               ],
             ),
           ),
-
-          const SizedBox(height: 24),
-
-          Container(
-            margin: const EdgeInsets.symmetric(
-              horizontal: 20,
-            ),
-            padding: const EdgeInsets.all(18),
-
-            decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                colors: [
-                  Color(0xFF443129),
-                  AppColors.surface,
-                ],
-              ),
-              borderRadius: BorderRadius.circular(18),
-            ),
-
-            child: Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment:
-                    CrossAxisAlignment.start,
-                    children: [
-                      const Text(
-                        'FEATURED BOOK',
-                        style: TextStyle(
-                          color: AppColors.primary,
-                          fontSize: 11,
-                          fontWeight: FontWeight.bold,
-                          letterSpacing: 1,
-                        ),
-                      ),
-
-                      const SizedBox(height: 10),
-
-                      Text(
-                        featuredBook.title,
-                        style: const TextStyle(
-                          fontSize: 28,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-
-                      Text(
-                        featuredBook.author,
-                        style: const TextStyle(
-                          color: AppColors.textSecondary,
-                        ),
-                      ),
-
-                      const SizedBox(height: 12),
-
-                      Text(
-                        featuredBook.description,
-                        maxLines: 4,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-
-                      const SizedBox(height: 14),
-
-                      ElevatedButton(
-                        onPressed: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) =>
-                                  BookDetailsScreen(
-                                    book: featuredBook,
-                                  ),
-                            ),
-                          );
-                        },
-
-                        child: const Text('Explore book'),
-                      ),
-                    ],
-                  ),
-                ),
-
-                const SizedBox(width: 16),
-
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(8),
-                  child: Image.network(
-                    featuredBook.coverUrl,
-                    width: 100,
-                    height: 150,
-                    fit: BoxFit.cover,
-                    errorBuilder: (context, error, stackTrace) {
-                      return const SizedBox(
-                        width: 100,
-                        height: 150,
-                        child: Icon(Icons.menu_book),
-                      );
-                    },
-                  ),
-                ),
-              ],
-            ),
-          ),
-
-          const SizedBox(height: 30),
-
-          BookRow(
-            title: 'Popular books',
-            books: fakeBooks,
-          ),
-
-          const SizedBox(height: 20),
-
-          BookRow(
-            title: 'Classic literature',
-            books: fakeBooks.take(5).toList(),
-          ),
-
-          const SizedBox(height: 20),
-
-          BookRow(
-            title: 'Explore more',
-            books: fakeBooks.reversed.toList(),
+          const CircleAvatar(
+            radius: 22,
+            backgroundColor: AppColors.surface,
+            child: Icon(Icons.person_outline, color: AppColors.textSecondary),
           ),
         ],
       ),
