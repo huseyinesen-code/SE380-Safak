@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:bookboxd/app/constants.dart';
 import 'package:bookboxd/app/theme.dart';
 import 'package:bookboxd/core/widgets/book_cover.dart';
 import 'package:bookboxd/features/book/presentation/book_details_screen.dart';
@@ -20,7 +21,7 @@ void main() {
     final api = FakeGoogleBooksApi();
     await pumpApp(tester, api: api);
 
-    expect(find.text('Shelfie'), findsOneWidget);
+    expect(find.text(appName), findsOneWidget);
     expect(find.text('Discover'), findsOneWidget);
     expect(find.text('Popular now'), findsOneWidget);
     // Nothing is hardcoded: the books came from (fake) API calls.
@@ -62,31 +63,22 @@ void main() {
     expect(find.text('Add to shelf'), findsOneWidget);
   });
 
-  testWidgets('Tapping a tab shows its screen and turns it orange', (
-    WidgetTester tester,
-  ) async {
+  testWidgets('Tapping a tab shows its screen', (WidgetTester tester) async {
     await pumpApp(tester);
 
-    await tester.tap(find.byIcon(Icons.search));
-    await tester.pumpAndSettle();
+    await openSearchTab(tester);
     expect(find.text('Find your next book'), findsOneWidget);
 
-    final bar = tester.widget<BottomNavigationBar>(
-      find.byType(BottomNavigationBar),
+    final bar = tester.widget<NavigationBar>(find.byType(NavigationBar));
+    expect(bar.selectedIndex, 1);
+    // The selected tab shows its filled icon.
+    expect(
+      find.descendant(
+        of: find.byType(NavigationBar),
+        matching: find.byIcon(Icons.search),
+      ),
+      findsOneWidget,
     );
-    expect(bar.currentIndex, 1);
-    final icon = tester.widget<RichText>(
-      find
-          .descendant(
-            of: find.descendant(
-              of: find.byType(BottomNavigationBar),
-              matching: find.byIcon(Icons.search),
-            ),
-            matching: find.byType(RichText),
-          )
-          .first,
-    );
-    expect(icon.text.style?.color, AppColors.primary);
   });
 
   testWidgets('Search shows results and loads the next page on scroll', (
@@ -94,8 +86,7 @@ void main() {
   ) async {
     final api = FakeGoogleBooksApi();
     await pumpApp(tester, api: api);
-    await tester.tap(find.byIcon(Icons.search));
-    await tester.pumpAndSettle();
+    await openSearchTab(tester);
     final callsBefore = api.searches.length;
 
     await tester.enterText(find.byKey(const ValueKey('search-field')), 'book');
@@ -122,8 +113,7 @@ void main() {
   ) async {
     final api = FakeGoogleBooksApi();
     await pumpApp(tester, api: api);
-    await tester.tap(find.byIcon(Icons.search));
-    await tester.pumpAndSettle();
+    await openSearchTab(tester);
 
     // A category alone is enough to search.
     await tester.tap(find.text('Category: Any'));
@@ -263,4 +253,15 @@ void main() {
 
     expect(tester.takeException(), isNull);
   });
+}
+
+// Taps "Search" in the bottom navigation bar.
+Future<void> openSearchTab(WidgetTester tester) async {
+  await tester.tap(
+    find.descendant(
+      of: find.byType(NavigationBar),
+      matching: find.text('Search'),
+    ),
+  );
+  await tester.pumpAndSettle();
 }

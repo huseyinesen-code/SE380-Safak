@@ -7,6 +7,9 @@ class AppColors {
   static const Color text = Color(0xFFF5F5F5);
   static const Color textSecondary = Color(0xFF9CA3AF);
   static const Color cover = Color(0xFF303640);
+  static const Color surfaceHigh = Color(0xFF2A313C); // Fields, chips, placeholders.
+  static const Color outline = Color(0xFF343B47); // Dividers, borders.
+  static const Color error = Color(0xFFFF5A5F); // Form errors, delete actions.
 }
 
 class AppTheme {
@@ -31,6 +34,23 @@ class AppTheme {
       indicatorColor: Color(0xFF523626),
       elevation: 0,
       height: 72,
+    ),
+
+    // Filled, borderless text fields (search box, comment box).
+    inputDecorationTheme: InputDecorationTheme(
+      filled: true,
+      fillColor: AppColors.surfaceHigh,
+      hintStyle: const TextStyle(color: AppColors.textSecondary),
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: BorderSide.none,
+      ),
+    ),
+
+    dividerTheme: const DividerThemeData(color: AppColors.outline),
+
+    snackBarTheme: const SnackBarThemeData(
+      behavior: SnackBarBehavior.floating,
     ),
 
     elevatedButtonTheme: ElevatedButtonThemeData(
